@@ -1,0 +1,25 @@
+name: Import Hurriclips
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Importer la version publique vérifiée
+        run: |
+          if [ -e index.html ]; then exit 0; fi
+          curl -fsSL --retry 2 https://hurriclips.gigglyavocet130.chatgpt.site/assets/hurriclips.zip -o /tmp/site.zip
+          echo '2e2cae5f9fdda12ca46681ce044d04e4430783598117c0b895aa57d831be0156  /tmp/site.zip' | sha256sum -c -
+          unzip -q /tmp/site.zip
+          test -f index.html && test -f studio/index.html || exit 1
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .
+          git commit -m 'Publier Hurriclips et le Studio IA'
+          git push origin HEAD:main
